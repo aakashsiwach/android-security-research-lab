@@ -63,7 +63,9 @@ def _bool_attr(element: ET.Element | None, name: str, default: bool = False) -> 
     if element is None:
         return default
     value = element.attrib.get(A + name)
-    return value is not None and value.lower() in {"true", "1"}
+    if value is None:
+        return default
+    return value.lower() in {"true", "1"}
 
 
 def _sdk_attr(root: ET.Element, name: str) -> str | None:
