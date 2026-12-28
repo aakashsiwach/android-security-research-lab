@@ -1,42 +1,74 @@
 # Android Security Research Lab
 
-A hands-on learning and research repository focused on Android security, mobile application penetration testing, vulnerability analysis, and the foundations needed for responsible security research.
+A practical, offline-first learning repository for Android application security and responsible vulnerability research. The first implementation is a Python static analyzer for Android manifest configuration.
 
-> **Scope:** Practice only on devices, apps, emulators, and systems you own or have explicit permission to test. This repository is for learning, defensive analysis, and responsible disclosure.
+> **Authorization:** Analyze only applications and systems you own or are explicitly authorized to test. Findings are review leads, not proof of exploitability.
 
-## Learning goals
+## Implemented: Android manifest analyzer
 
-- Understand Android architecture, app sandboxing, permissions, and security boundaries.
-- Learn static and dynamic analysis of Android applications.
-- Build small Python utilities to automate repeatable security checks.
-- Practice documenting findings with clear evidence, impact, and remediation.
-- Progress toward deeper vulnerability research and exploit-development fundamentals in controlled labs.
+The `androidsec` CLI reads a local APK (through optional Androguard) or decoded `AndroidManifest.xml`. It reports:
+- Debuggable application builds
+- Backup configuration that needs review
+- Explicitly permitted cleartext traffic
+- Exported components without a component-level permission
+- Declared sensitive runtime permissions
+
+It produces JSON or Markdown. It is read-only, does not execute the app, does not connect to a device, and does not upload artifacts.
+
+## Quick start (Windows 10)
+
+```powershell
+py -3 --version
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev,apk]"
+```
+
+Analyze an authorized APK:
+
+```powershell
+androidsec --apk .\sample.apk --format md --output .\reports\sample.md
+```
+
+Or analyze decoded XML without the APK extra:
+
+```powershell
+androidsec --manifest .\AndroidManifest.xml --format json
+```
+
+Run tests:
+
+```powershell
+python -m pytest
+```
+
+See the [User Guide](docs/user-guide.md) for complete setup and usage, and the [Developer Guide](docs/developer-guide.md) to extend the rules.
+
+## Documentation
+
+- [User Guide](docs/user-guide.md) — install, commands, outputs, troubleshooting
+- [Developer Guide](docs/developer-guide.md) — architecture, coding, tests, contribution workflow
+- [Architecture](docs/architecture.md) — data flow and rule catalog
+- [Research Methodology](docs/methodology.md) — authorized testing and evidence handling
+- [Threat Model](docs/threat-model.md) — project risks and mitigations
+- [Finding Report Template](docs/report-template.md) — consistent vulnerability write-ups
+- [Learning Roadmap](docs/roadmap.md) — staged plan toward mobile security research
+- [Security Policy](SECURITY.md) and [Contributing](CONTRIBUTING.md)
 
 ## Repository layout
 
 ```text
-docs/       Learning notes, methodology, and research roadmap
-labs/       Isolated hands-on exercises with objectives and cleanup steps
-src/        Small research utilities and analysis scripts
-tests/      Unit tests for tools and scripts
-reports/    Sanitized sample findings and report templates
+src/python/androidsec/  Analyzer package and CLI
+tests/                  Unit tests
+docs/                   User, developer, architecture, and research docs
+labs/                   Guided exercises
+.github/workflows/      Automated tests
 ```
 
-## Roadmap
+## Important limitations
 
-See [docs/roadmap.md](docs/roadmap.md) for the staged learning plan.
-
-## Safety and ethics
-
-- Test only assets you own or are explicitly authorized to assess.
-- Do not use these exercises to access another person's data, bypass protections on devices without permission, or deploy malware.
-- Keep real personal data, credentials, tokens, and private reports out of Git.
-- Prefer emulators and intentionally vulnerable training apps for repeatable experiments.
-- Follow vendor rules and responsible-disclosure policies when researching real products.
-
-## Progress
-
-This repository starts as a learning lab. Exercises and tools will be added incrementally, with setup instructions, expected results, and limitations documented for each.
+This is an initial learning tool, not a complete mobile security scanner. It does not inspect runtime behavior, source code, native libraries, network traffic, server-side APIs, or exploitability. Android defaults vary by OS and target SDK. Manually validate every result against the exact build and platform. A clean report is not a security certification.
 
 ## License
 
