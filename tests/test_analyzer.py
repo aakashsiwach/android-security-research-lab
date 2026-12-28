@@ -19,6 +19,11 @@ class AnalyzerTests(unittest.TestCase):
         self.assertNotIn("MANIFEST-002", ids)
         self.assertEqual(report.package, "org.example.demo")
 
+    def test_unspecified_allow_backup_uses_android_default(self):
+        xml = f'<manifest xmlns:android="{ANDROID}" package="org.example.demo"><application /></manifest>'
+        report = analyze_manifest_xml(xml)
+        self.assertIn("MANIFEST-002", {finding.rule_id for finding in report.findings})
+
     def test_exported_component_is_review_lead(self):
         xml = f"""<manifest xmlns:android="{ANDROID}" package="org.example.demo">
           <application>
